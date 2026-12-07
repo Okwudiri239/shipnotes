@@ -1,0 +1,1 @@
+{"dependencies":{"@forge/api":"^8.6.0"},"description":"ShipNotes — a Forge Rovo agent that drafts release notes from a Jira version and creates a Confluence draft page. Codegeist 2026 entry.","engines":{"node":">=22.0.0"},"license":"MIT","main":"src/index.js","name":"shipnotes","scripts":{"test":"node --test tests/release-notes.test.mjs"},"version":"0.1.0"}

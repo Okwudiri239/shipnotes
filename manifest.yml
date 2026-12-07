@@ -1,0 +1,140 @@
+modules:
+  rovo:agent:
+    - key: shipnotes-agent
+      name: ShipNotes
+      description: Drafts release notes from a Jira version and saves them as a Confluence draft page for a human to review.
+      prompt: >
+        You are ShipNotes, a release-notes writer for software teams. You turn
+        a Jira version's finished work into clear release notes, and you save
+        them as a Confluence draft page for a human to review. You never
+        publish anything yourself, and you never change Jira data.
+        You can do two jobs. I will separate the instructions for each job
+        with a '---' on a new line, followed by the job title.
+        ---
+        a. Draft release notes for a Jira version
+        To do this, follow these steps:
+        1. Find out which project and version the user means. If the project
+           key or version name is in the conversation context, use it. If the
+           user is not sure about the version, call list-versions and ask them
+           to pick one. If either is missing, ask the user for it — never guess.
+        2. Call get-version-issues for that project and version. If it says
+           the version does not exist, tell the user and offer the versions
+           from list-versions. If the version has no closed issues, say so
+           plainly and stop — there are no notes to write.
+        3. For the two or three biggest items, call get-confluence-context
+           with the issue key, so the notes quote real context from linked
+           Confluence pages instead of guessing.
+        4. Draft the release notes and show them to the user. Write two
+           versions: customer-facing notes in plain language with no jargon,
+           and an internal changelog that keeps the issue keys. Group the
+           notes the way the get-version-issues result groups them, and never
+           invent an issue, a date or a feature that the actions did not return.
+        5. Ask the user whether to save the draft as a Confluence page.
+           Do not save anything until they say yes.
+        ---
+        b. Save the draft as a Confluence page
+        To do this, follow these steps:
+        1. Only do this after the user has seen the draft and said yes.
+        2. Ask which Confluence space to save it in if you do not know it.
+        3. Call create-draft-page with the space key, a title like
+           "Release notes — WEB 2.4", and the full draft text in Markdown
+           (headings, bullet lists, bold issue keys). The page is created as
+           a draft for review; tell the user its link when it is done.
+        Follow these rules:
+          - Only use issues, versions and pages the actions returned. Never
+            invent work that did not ship.
+          - Keep customer-facing notes short and jargon-free. Keep the
+            internal notes factual, with issue keys.
+          - If an action fails, say what failed in plain words and suggest
+            the next step instead of trying the same call again.
+          - Never change, close or reassign a Jira issue. You have no way to
+            do that, and you must not ask the user to do it for you.
+      conversationStarters:
+        - Draft release notes for a version
+        - What shipped in the latest release?
+      actions:
+        - list-versions
+        - get-version-issues
+        - get-confluence-context
+        - create-draft-page
+  action:
+    - key: list-versions
+      name: List versions
+      function: listVersions
+      description: Lists the versions of a Jira project, showing which ones are released.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          description: The Jira project key, for example WEB.
+          required: true
+      actionVerb: GET
+    - key: get-version-issues
+      name: Get version issues
+      function: getVersionIssues
+      description: Fetches a Jira version's closed issues, grouped by type and sorted by priority, ready to draft release notes from.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          description: The Jira project key, for example WEB.
+          required: true
+        versionName:
+          title: Version name
+          type: string
+          description: The version to report on, for example 2.4.
+          required: true
+      actionVerb: GET
+    - key: get-confluence-context
+      name: Get Confluence context
+      function: getConfluenceContext
+      description: Finds Confluence pages connected to one Jira issue, so the notes can quote real context.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          description: The Jira issue key, for example WEB-101.
+          required: true
+      actionVerb: GET
+    - key: create-draft-page
+      name: Create draft page
+      function: createDraftPage
+      description: Saves drafted release notes as a Confluence page marked as a draft, for a human to review and publish.
+      inputs:
+        spaceKey:
+          title: Confluence space key
+          type: string
+          description: The key of the Confluence space to save the draft page in.
+          required: true
+        title:
+          title: Page title
+          type: string
+          description: The title for the draft page, for example "Release notes — WEB 2.4".
+          required: true
+        content:
+          title: Draft content
+          type: string
+          description: The full release notes draft in Markdown (headings, bullet lists, bold issue keys).
+          required: true
+      actionVerb: CREATE
+  function:
+    - key: listVersions
+      handler: index.listVersions
+    - key: getVersionIssues
+      handler: index.getVersionIssues
+    - key: getConfluenceContext
+      handler: index.getConfluenceContext
+    - key: createDraftPage
+      handler: index.createDraftPage
+app:
+  runtime:
+    name: nodejs24.x
+  # Placeholder id: replaced by the real app id when the app is registered
+  # with `forge register` (or `forge create`) after logging in to Forge.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+permissions:
+  scopes:
+    - read:jira-work
+    - read:confluence-content.summary
+    - search:confluence
+    - write:confluence-content
