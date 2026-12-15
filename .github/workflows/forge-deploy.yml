@@ -20,7 +20,11 @@ jobs:
       - name: Register app if manifest still has placeholder id
         run: |
           if grep -q "00000000-0000-0000-0000-000000000000" manifest.yml; then
-            forge register ShipNotes --non-interactive --accept-terms --personal
+            SPACE_OUT=$(forge developer-spaces create --name "KingMoi ShipNotes" --non-interactive 2>&1) || true; echo "$SPACE_OUT"
+            SPACE_ID=$(echo "$SPACE_OUT" | grep -Eo '[0-9a-fA-F-]{36}' | head -1)
+            if [ -z "$SPACE_ID" ]; then SPACE_ID=$(forge developer-spaces list --non-interactive 2>&1 | grep -Eo '[0-9a-fA-F-]{36}' | head -1); fi
+            echo "Space: $SPACE_ID"
+            forge register ShipNotes --non-interactive --accept-terms --developer-space-id "$SPACE_ID"
           fi
       - run: forge deploy --non-interactive
       - name: Install on Jira
