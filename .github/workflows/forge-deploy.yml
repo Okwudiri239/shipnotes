@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm install -g @forge/cli
+      - run: forge settings set usage-analytics false
       - name: Register app if manifest still has placeholder id
         run: |
           if grep -q "00000000-0000-0000-0000-000000000000" manifest.yml; then
