@@ -33,8 +33,10 @@ jobs:
         run: forge install --site kingmoi-shipnotes.atlassian.net --product Confluence --environment development --non-interactive --confirm-scopes
       - name: Provision demo site
         run: forge site provision --non-interactive
-      - name: Install on demo site
-        run: forge install --demo-site --environment development --non-interactive --confirm-scopes
+      - name: Install on demo site Jira
+        run: forge install --demo-site --product Jira --environment development --non-interactive --confirm-scopes
+      - name: Install on demo site Confluence
+        run: forge install --demo-site --product Confluence --environment development --non-interactive --confirm-scopes
       - name: Show manifest
         if: always()
         run: cat manifest.yml
