@@ -34,9 +34,9 @@ jobs:
       - name: Provision demo site
         run: forge site provision --non-interactive
       - name: Install on demo site Jira
-        run: forge install --upgrade --demo-site --product Jira --environment development --non-interactive --confirm-scopes
+        run: forge install --demo-site --product Jira --environment development --non-interactive --confirm-scopes || forge install --upgrade --demo-site --product Jira --environment development --non-interactive --confirm-scopes
       - name: Install on demo site Confluence
-        run: forge install --upgrade --demo-site --product Confluence --environment development --non-interactive --confirm-scopes
+        run: forge install --demo-site --product Confluence --environment development --non-interactive --confirm-scopes || forge install --upgrade --demo-site --product Confluence --environment development --non-interactive --confirm-scopes
       - name: Show manifest
         if: always()
         run: cat manifest.yml
