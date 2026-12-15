@@ -20,7 +20,7 @@ jobs:
       - name: Register app if manifest still has placeholder id
         run: |
           if grep -q "00000000-0000-0000-0000-000000000000" manifest.yml; then
-            forge register ShipNotes --non-interactive --accept-terms
+            forge register ShipNotes --non-interactive --accept-terms --personal
           fi
       - run: forge deploy --non-interactive
       - name: Install on Jira
