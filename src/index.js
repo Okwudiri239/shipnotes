@@ -3,7 +3,7 @@ import {
   normalizeIssue,
   groupIssues,
   summarizeGroups,
-  markdownToStorage,
+  buildCreateDraftPayload,
 } from './release-notes.js';
 
 // ShipNotes — Forge action handlers for the ShipNotes Rovo agent.
@@ -183,31 +183,39 @@ export const createDraftPage = async (payload) => {
   const spaceKey = requireInput(payload, 'spaceKey');
   const rawTitle = requireInput(payload, 'title');
   const content = requireInput(payload, 'content');
-
   const title = /draft/i.test(rawTitle) ? rawTitle : `${rawTitle} (Draft)`;
-  const storageValue = markdownToStorage(content);
 
-  const response = await assertOk(
-    await api
-      .asUser()
-      .requestConfluence(route`/wiki/rest/api/content`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'page',
-          title,
-          space: { key: spaceKey },
-          body: { storage: { value: storageValue, representation: 'storage' } },
-        }),
-      }),
-    `Creating draft page "${title}"`,
+  // v2 API identifies spaces by numeric id, not key.
+  const spaceResponse = await assertOk(
+    await api.asUser().requestConfluence(
+      route`/wiki/api/v2/spaces?keys=${spaceKey}&limit=1`,
+      { headers: { Accept: 'application/json' } },
+    ),
+    `Looking up Confluence space ${spaceKey}`,
   );
+  const space = ((await spaceResponse.json()).results || [])[0];
+  if (!space) throw new Error(`No Confluence space with key "${spaceKey}". Check the space key and try again.`);
+
+  const create = (pageTitle) => api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(buildCreateDraftPayload({ spaceId: space.id, title: pageTitle, markdown: content })),
+  });
+
+  let response = await create(title);
+  if (response.status === 400 || response.status === 409) {
+    // Titles are unique per space; a repeat draft must not fail the action.
+    const suffix = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    response = await create(`${title} — ${suffix}`);
+  }
+  await assertOk(response, `Creating draft page "${title}" in space ${spaceKey}`);
   const page = await response.json();
   const links = page._links || {};
   return {
-    id: page.id,
+    id: String(page.id),
     title: page.title,
     url: (links.base || '') + (links.webui || ''),
     status: page.status,
+    spaceKey,
   };
 };

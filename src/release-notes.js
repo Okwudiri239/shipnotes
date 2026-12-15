@@ -183,3 +183,16 @@ export function markdownToStorage(markdown) {
   closeList();
   return out.join('');
 }
+
+// Confluence REST v2 create-page payload. v2 needs the numeric spaceId
+// (looked up from the space key), status 'draft' for a true draft, and
+// body {representation, value}. The v1 /rest/api/content shape with
+// space:{key} returned HTTP 500 from Forge asUser calls.
+export function buildCreateDraftPayload({ spaceId, title, markdown }) {
+  return {
+    spaceId: String(spaceId),
+    status: 'draft',
+    title,
+    body: { representation: 'storage', value: markdownToStorage(markdown) },
+  };
+}

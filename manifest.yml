@@ -138,3 +138,5 @@ permissions:
     - read:confluence-content.summary
     - search:confluence
     - write:confluence-content
+    - read:space:confluence
+    - write:page:confluence

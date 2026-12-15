@@ -7,6 +7,7 @@ import {
   buildReleaseNotesMarkdown,
   markdownToStorage,
   escapeXml,
+  buildCreateDraftPayload,
 } from '../src/release-notes.js';
 
 function issue(key, type, priority, summary = 'Some work') {
@@ -215,5 +216,17 @@ describe('markdownToStorage', () => {
   it('never fails on plain text', () => {
     assert.equal(markdownToStorage('Just some words.'), '<p>Just some words.</p>');
     assert.equal(markdownToStorage(''), '');
+  });
+});
+
+describe('buildCreateDraftPayload', () => {
+  it('builds the Confluence v2 draft payload', () => {
+    const payload = buildCreateDraftPayload({ spaceId: 12345, title: 'Release notes — MOBL 1.0 (Draft)', markdown: '# Hi\n\n- **MOBL-1**: Shipped' });
+    assert.deepEqual(payload, {
+      spaceId: '12345',
+      status: 'draft',
+      title: 'Release notes — MOBL 1.0 (Draft)',
+      body: { representation: 'storage', value: '<h1>Hi</h1><ul><li><strong>MOBL-1</strong>: Shipped</li></ul>' },
+    });
   });
 });
