@@ -26,11 +26,11 @@ jobs:
             echo "Space: $SPACE_ID"
             forge register ShipNotes --non-interactive --accept-terms --developer-space-id "$SPACE_ID"
           fi
-      - run: forge deploy --non-interactive
+      - run: forge deploy --environment development --non-interactive
       - name: Install on Jira
-        run: forge install --site kingmoi-shipnotes.atlassian.net --product Jira --non-interactive --confirm-scopes
+        run: forge install --site kingmoi-shipnotes.atlassian.net --product Jira --environment development --non-interactive --confirm-scopes
       - name: Install on Confluence
-        run: forge install --site kingmoi-shipnotes.atlassian.net --product Confluence --non-interactive --confirm-scopes
+        run: forge install --site kingmoi-shipnotes.atlassian.net --product Confluence --environment development --non-interactive --confirm-scopes
       - name: Save registered manifest (contains real app id)
         if: always()
         uses: actions/upload-artifact@v4
