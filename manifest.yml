@@ -131,7 +131,7 @@ app:
     name: nodejs24.x
   # Placeholder id: replaced by the real app id when the app is registered
   # with `forge register` (or `forge create`) after logging in to Forge.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/d7c18681-1b42-4605-8547-ba445dc6f3ed
 permissions:
   scopes:
     - read:jira-work
