@@ -26,6 +26,7 @@ jobs:
             echo "Space: $SPACE_ID"
             forge register ShipNotes --non-interactive --accept-terms --developer-space-id "$SPACE_ID"
           fi
+      - run: forge deploy --environment production --non-interactive --approve MAJOR_VERSION_RULE
       - run: forge deploy --environment development --non-interactive --approve MAJOR_VERSION_RULE
       - name: Install on Jira
         run: forge install --upgrade --site kingmoi-shipnotes.atlassian.net --product Jira --environment development --non-interactive --confirm-scopes
